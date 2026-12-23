@@ -42,7 +42,7 @@ Regenerating it must give the same folds; `git diff manifests/` is the check.
 | MedSigLIP | `google/medsiglip-448`, gated | `9cea28a1` | Health AI Developer Foundations terms |
 | MedImageInsight DaViT | `lion-ai/MedImageInsights` | `8b332dbc` | MIT, as stated by the mirror |
 | SPECTRE Large | `cclaess/SPECTRE-Large` | `e9ad7d19` | CC BY-NC-SA 4.0 |
-
+| nnFoundationViT (Primus-X) | `MIC-DKFZ/nnFoundationViT` | `main` (`checkpoint_final.pth`) | see repository card |
 | Open PET/CT FM, SwinV2-Base | Dropbox link in `liu-xiaofeng/Foundation-Model-for-PET-CT` | sha256 `d067e473` | not stated |
 
 The Dropbox folder has no revision, so `swin_mae_best_v2.pth` is identified by its sha256 prefix.
@@ -80,8 +80,33 @@ Runs are not bit-exact across GPU models, because `bfloat16` autocast and non-de
 convolutions are left enabled for speed; the patient-level intervals are the meaningful unit of
 comparison.
 
+## Exploratory post-hoc follow-ups
+
+Logged under `## Amendments` in `docs/analysis_plan.md`. All exploratory scripts write dedicated
+tables under `results/tables/` (and pooled predictions under `results/predictions/`) without
+modifying the pre-specified tables. Heavy checkpoints and per-fold predictions stay under
+`../runs/study_extra/`.
+
+```bash
+uv run scripts/analyze_psma_paired.py                               # paired PSMA tests (CPU, seconds)
+uv run scripts/analyze_rq3_heuristics.py                            # RQ3 SUV heuristics (needs slice cache)
+uv run scripts/analyze_tracer_shift_subsampled.py                   # E4 FDG fractions -> PSMA (inference only)
+
+# Post-hoc nnFoundationViT adaptation on FDG (repeat for --task diagnosis / lesion_fdg and --fold 0..4)
+uv run scripts/train_nnfoundation_lora.py --task diagnosis --fold 0 --patience 5
+uv run scripts/analyze_nnfoundation_lora.py
+
+uv run scripts/train_nnfoundation_ft.py --task diagnosis --fold 0 --patience 5
+uv run scripts/analyze_nnfoundation_ft.py
+```
+
+Both `train_nnfoundation_*.py` scripts support `--smoke-test` (synthetic forward/backward check for
+VRAM and gradients), `--crop-batch-size 2` on GPUs with tighter free VRAM, and automatic per-epoch
+resume via `last.pt`.
+
 ## Artifacts kept in the repository
 
-`results/tables/` holds the tables behind the paper and `results/predictions/` the pooled out-of-fold
-predictions. Together with `manifests/studies.csv`, they reproduce every number and figure without
-retraining. Checkpoints and the cache are candidates for a Zenodo deposit.
+`results/tables/` holds the tables behind the paper (including exploratory post-hoc tables) and
+`results/predictions/` holds the pooled out-of-fold predictions (including the post-hoc adapted
+`nnFoundationViT` runs). Together with `manifests/studies.csv`, they reproduce every number and
+figure without retraining. Checkpoints and the cache are candidates for a Zenodo deposit.

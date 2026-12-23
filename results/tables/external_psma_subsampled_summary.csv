@@ -1,0 +1,5 @@
+fraction,source_method,mean_n_train_fdg,ensemble_auroc,auroc_low,auroc_high,balanced_accuracy,single_fold_mean_auroc,single_fold_sd,single_fold_min,single_fold_max,folds_ci_above_within_psma
+0.1000,dinov3__mip__lora__frac0.1,71.0000,0.7539,0.6726,0.8348,0.7174,0.7271,0.0160,0.7123,0.7474,1
+0.2500,dinov3__mip__lora__frac0.25,171.8000,0.7704,0.6869,0.8535,0.7392,0.7622,0.0102,0.7496,0.7721,5
+0.5000,dinov3__mip__lora__frac0.5,351.8000,0.7752,0.6940,0.8573,0.6920,0.7654,0.0111,0.7474,0.7772,5
+1.0000,dinov3__mip__lora,710.4000,0.7602,0.6733,0.8456,0.6500,0.7528,0.0205,0.7212,0.7714,4
